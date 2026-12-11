@@ -1,0 +1,67 @@
+@model IEnumerable<VeterinerKlinigi.Models.EvcilHayvan>
+@{
+    ViewData["Title"] = User.IsInRole("Uye") ? "Hayvanlarım" : "Evcil Hayvanlar";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">@ViewData["Title"]</h3>
+    @if (User.IsInRole("Uye") || User.IsInRole("Admin"))
+    {
+        <a asp-action="Ekle" class="btn btn-success btn-sm">+ Yeni Hayvan Ekle</a>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5 text-muted">
+            Henüz kayıtlı evcil hayvan bulunmuyor.
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var h in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100 kart-hover">
+                    @if (!string.IsNullOrEmpty(h.FotoYolu))
+                    {
+                        <img src="@h.FotoYolu" class="card-img-top" alt="@h.Ad" style="height: 190px; object-fit: cover;" />
+                    }
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h5 class="card-title fw-bold mb-0">@h.Ad</h5>
+                            <span class="badge bg-success">@h.Tur</span>
+                        </div>
+                        <p class="text-muted small mb-2">@h.Irk</p>
+
+                        <ul class="list-unstyled small mb-3 flex-grow-1">
+                            <li><strong>Doğum:</strong> @h.DogumTarihi.ToString("dd.MM.yyyy")</li>
+                            <li><strong>Kilo:</strong> @h.Kilo kg</li>
+                            <li><strong>Aşı Kaydı:</strong> @h.AsiKayitlari.Count adet</li>
+                            @if (!User.IsInRole("Uye") && h.Sahip != null)
+                            {
+                                <li><strong>Sahibi:</strong> @h.Sahip.AdSoyad</li>
+                            }
+                        </ul>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-outline-success btn-sm">Detay / Aşılar</a>
+                            @if (User.IsInRole("Uye") || User.IsInRole("Admin"))
+                            {
+                                <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                <form asp-action="Sil" asp-route-id="@h.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('@h.Ad kaydını silmek istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

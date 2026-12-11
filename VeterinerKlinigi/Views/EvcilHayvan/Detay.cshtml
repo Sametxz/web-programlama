@@ -1,0 +1,111 @@
+@model VeterinerKlinigi.Models.EvcilHayvan
+@{
+    ViewData["Title"] = $"{Model.Ad} - Detay";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">@Model.Ad</h3>
+    <div class="d-flex gap-2">
+        <a asp-controller="Asi" asp-action="Ekle" asp-route-evcilHayvanId="@Model.Id" class="btn btn-success btn-sm">+ Aşı Kaydı Ekle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row align-items-center">
+            @if (!string.IsNullOrEmpty(Model.FotoYolu))
+            {
+                <div class="col-md-3 mb-3 mb-md-0">
+                    <img src="@Model.FotoYolu" alt="@Model.Ad" class="img-fluid rounded" />
+                </div>
+            }
+            <div class="col">
+                <p class="mb-1"><strong>Tür / Irk:</strong> @Model.Tur - @Model.Irk</p>
+                <p class="mb-1"><strong>Doğum Tarihi:</strong> @Model.DogumTarihi.ToString("dd.MM.yyyy")</p>
+                <p class="mb-1"><strong>Kilo:</strong> @Model.Kilo kg</p>
+                @if (Model.Sahip != null)
+                {
+                    <p class="mb-0"><strong>Sahibi:</strong> @Model.Sahip.AdSoyad</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5 class="fw-bold mb-2">Aşı Geçmişi</h5>
+<div class="card border-0 shadow-sm mb-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Aşı Adı</th>
+                    <th>Yapıldığı Tarih</th>
+                    <th>Sonraki Doz</th>
+                    <th>Notlar</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.AsiKayitlari.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">Aşı kaydı bulunmuyor.</td>
+                    </tr>
+                }
+                @foreach (var asi in Model.AsiKayitlari)
+                {
+                    <tr>
+                        <td class="fw-semibold">@asi.AsiAdi</td>
+                        <td>@asi.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                        <td>@(asi.SonrakiDozTarihi.HasValue ? asi.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "-")</td>
+                        <td>@(asi.Notlar ?? "-")</td>
+                        <td class="text-end">
+                            <a asp-controller="Asi" asp-action="Duzenle" asp-route-id="@asi.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                            <form asp-controller="Asi" asp-action="Sil" asp-route-id="@asi.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu aşı kaydını silmek istiyor musunuz?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<h5 class="fw-bold mb-2">Muayene ve Randevu Geçmişi</h5>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Durum</th>
+                    <th>Muayene Notu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Randevular.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">Randevu geçmişi bulunmuyor.</td>
+                    </tr>
+                }
+                @foreach (var r in Model.Randevular)
+                {
+                    <tr>
+                        <td>@r.TarihSaat.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@r.Hizmet?.Ad</td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td><span class="badge bg-secondary">@r.Durum</span></td>
+                        <td>@(string.IsNullOrEmpty(r.MuayeneNotu) ? "-" : r.MuayeneNotu)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
