@@ -31,6 +31,8 @@
                                     <li><a class="dropdown-item" asp-controller="Klinik" asp-action="Index">Klinikler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Hizmet" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Veteriner" asp-action="Index">Veteriner Hekimler</a></li>
+                                    <li><a class="dropdown-item" asp-controller="EvcilHayvan" asp-action="Index">Evcil Hayvanlar</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Asi" asp-action="Index">Aşı Kayıtları</a></li>
                                     <li><hr class="dropdown-divider" /></li>
                                     <li><a class="dropdown-item" asp-controller="Randevu" asp-action="Yonetim">Tüm Randevular</a></li>
                                 </ul>
@@ -42,12 +44,21 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Randevu" asp-action="Yonetim">Randevu Yönetimi</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hastalar</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Asi" asp-action="Index">Aşı Kayıtları</a>
+                            </li>
                         }
 
                         @if (User.IsInRole("Uye"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Asi" asp-action="Index">Aşılar</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Randevu" asp-action="Olustur">Randevu Al</a>
