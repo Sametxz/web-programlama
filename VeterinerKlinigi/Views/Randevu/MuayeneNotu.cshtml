@@ -1,0 +1,35 @@
+@model VeterinerKlinigi.Models.Randevu
+@{
+    ViewData["Title"] = "Muayene Notu";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">Muayene Notu Gir</h4>
+
+                <div class="bg-light rounded p-3 mb-3 small">
+                    <div><strong>Evcil Hayvan:</strong> @Model.EvcilHayvan?.Ad</div>
+                    <div><strong>Hizmet:</strong> @Model.Hizmet?.Ad</div>
+                    <div><strong>Tarih / Saat:</strong> @Model.TarihSaat.ToString("dd.MM.yyyy HH:mm")</div>
+                </div>
+
+                <form asp-action="MuayeneNotu" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label for="muayeneNotu" class="form-label">Muayene Notu</label>
+                        <textarea name="muayeneNotu" id="muayeneNotu" rows="4" class="form-control" required>@Model.MuayeneNotu</textarea>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Kaydet ve Tamamla</button>
+                        <a asp-action="Yonetim" class="btn btn-outline-secondary">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

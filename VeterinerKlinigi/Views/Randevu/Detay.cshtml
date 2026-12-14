@@ -1,0 +1,51 @@
+@model VeterinerKlinigi.Models.Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0">Randevu Detayı</h4>
+                    <span class="badge bg-success fs-6">@Model.Durum</span>
+                </div>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Evcil Hayvan</dt>
+                    <dd class="col-sm-8">@Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Tur)</dd>
+
+                    <dt class="col-sm-4">Sahibi</dt>
+                    <dd class="col-sm-8">@Model.EvcilHayvan?.Sahip?.AdSoyad</dd>
+
+                    <dt class="col-sm-4">Hizmet</dt>
+                    <dd class="col-sm-8">@Model.Hizmet?.Ad (@Model.SureDakika dk)</dd>
+
+                    <dt class="col-sm-4">Ücret</dt>
+                    <dd class="col-sm-8 fw-semibold text-success">@Model.Ucret.ToString("N2") TL</dd>
+
+                    <dt class="col-sm-4">Veteriner Hekim</dt>
+                    <dd class="col-sm-8">@Model.Veteriner?.AdSoyad</dd>
+
+                    <dt class="col-sm-4">Tarih / Saat</dt>
+                    <dd class="col-sm-8">@Model.TarihSaat.ToString("dd.MM.yyyy HH:mm")</dd>
+
+                    <dt class="col-sm-4">Muayene Notu</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "Henüz girilmedi." : Model.MuayeneNotu)</dd>
+                </dl>
+
+                <div class="mt-4">
+                    @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                    {
+                        <a asp-action="Yonetim" class="btn btn-outline-secondary btn-sm">Randevu Yönetimine Dön</a>
+                    }
+                    else
+                    {
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Randevularıma Dön</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

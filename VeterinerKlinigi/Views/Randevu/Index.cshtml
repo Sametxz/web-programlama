@@ -1,0 +1,68 @@
+@model IEnumerable<VeterinerKlinigi.Models.Randevu>
+@using VeterinerKlinigi.Models
+@{
+    ViewData["Title"] = "Randevularım";
+
+    string DurumSinifi(RandevuDurumu durum) => durum switch
+    {
+        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+        RandevuDurumu.Onaylandi => "bg-success",
+        RandevuDurumu.Reddedildi => "bg-danger",
+        RandevuDurumu.Tamamlandi => "bg-primary",
+        RandevuDurumu.IptalEdildi => "bg-secondary",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Randevularım</h3>
+    <a asp-action="Olustur" class="btn btn-success btn-sm">+ Yeni Randevu Al</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Evcil Hayvan</th>
+                    <th>Hizmet</th>
+                    <th>Veteriner</th>
+                    <th>Ücret</th>
+                    <th>Durum</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">Henüz randevunuz bulunmuyor.</td>
+                    </tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@r.TarihSaat.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@r.EvcilHayvan?.Ad</td>
+                        <td>@r.Hizmet?.Ad <small class="text-muted">(@r.SureDakika dk)</small></td>
+                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td>@r.Ucret.ToString("N2") TL</td>
+                        <td><span class="badge @DurumSinifi(r.Durum)">@r.Durum</span></td>
+                        <td class="text-end">
+                            <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-outline-primary btn-sm">Detay</a>
+                            @if (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                            {
+                                <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline"
+                                      onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">İptal Et</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
