@@ -1,0 +1,99 @@
+@{
+    ViewData["Title"] = "Raporlar";
+}
+
+<h3 class="fw-bold mb-3">Klinik Raporları (REST API)</h3>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="fw-semibold mb-3">Hizmet Bazlı Randevu ve Ciro Raporu</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="ciroTablo">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hizmet</th>
+                        <th>Toplam Randevu</th>
+                        <th>Onaylı / Tamamlanan</th>
+                        <th class="text-end">Toplam Ciro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">Yükleniyor...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-semibold mb-0">Veteriner Hekim Filtreleme</h5>
+            <div class="d-flex gap-2">
+                <input type="text" id="uzmanlikInput" class="form-control form-control-sm" placeholder="Uzmanlık ara (örn: Cerrahi)" />
+                <button type="button" id="filtreBtn" class="btn btn-success btn-sm">Filtrele</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="vetTablo">
+                <thead class="table-light">
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Uzmanlık</th>
+                        <th>Klinik</th>
+                        <th>Hizmetler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">Yükleniyor...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function ciroYukle() {
+            $.getJSON('/api/rapor/hizmet-ciro', function (veriler) {
+                let satirlar = '';
+                veriler.forEach(function (v) {
+                    satirlar += '<tr>' +
+                        '<td class="fw-semibold">' + v.hizmetAdi + '</td>' +
+                        '<td>' + v.toplamRandevuSayisi + '</td>' +
+                        '<td>' + v.onayliVeyaTamamlananSayisi + '</td>' +
+                        '<td class="text-end fw-bold text-success">' + v.toplamCiro.toFixed(2) + ' TL</td>' +
+                        '</tr>';
+                });
+                $('#ciroTablo tbody').html(satirlar || '<tr><td colspan="4" class="text-center text-muted">Veri yok.</td></tr>');
+            });
+        }
+
+        function veterinerYukle(uzmanlik) {
+            $.getJSON('/api/rapor/veterinerler', { uzmanlik: uzmanlik || '' }, function (veriler) {
+                let satirlar = '';
+                veriler.forEach(function (v) {
+                    satirlar += '<tr>' +
+                        '<td class="fw-semibold">' + v.adSoyad + '</td>' +
+                        '<td>' + v.uzmanlikAlani + '</td>' +
+                        '<td>' + v.klinikAdi + '</td>' +
+                        '<td>' + v.hizmetler.join(', ') + '</td>' +
+                        '</tr>';
+                });
+                $('#vetTablo tbody').html(satirlar || '<tr><td colspan="4" class="text-center text-muted">Sonuç bulunamadı.</td></tr>');
+            });
+        }
+
+        $(function () {
+            ciroYukle();
+            veterinerYukle('');
+            $('#filtreBtn').on('click', function () {
+                veterinerYukle($('#uzmanlikInput').val());
+            });
+        });
+    </script>
+}
