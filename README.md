@@ -192,7 +192,7 @@ Uygulama `/mcp` adresinden **Streamable HTTP** üzerinden çalışan bir MCP sun
 
 ### Yetkilendirme
 - `/mcp` ucu `McpYetki` politikası ile korunur (`401 Unauthorized`).
-- İstemciler `Authorization: Basic <base64(email:sifre)>` başlığı (veya oturum çerezi) ile kimlik doğrulaması yapar.
+- Giriş yapan kullanıcılar üst menüdeki **MCP Anahtarım** sayfasından kişisel token'larını (`Authorization: Bearer <anahtar>`) tek tıkla kopyalayabilir veya yenileyebilir. (İsteğe bağlı olarak `Basic` kimlik doğrulaması da desteklenir.)
 - Araçlar `IHttpContextAccessor` üzerinden giriş yapmış kullanıcının kimliğini okur ve yalnızca o kullanıcıya ait verileri döndürür.
 
 ### Sunulan Araçlar

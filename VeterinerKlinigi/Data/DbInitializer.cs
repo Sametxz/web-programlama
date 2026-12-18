@@ -161,6 +161,19 @@ namespace VeterinerKlinigi.Data
             }
 
             await OrnekTestVerileriniEkleAsync(context, userManager);
+
+            var anahtarsizKullanicilar = await context.Users
+                .Where(u => string.IsNullOrEmpty(u.McpApiKey))
+                .ToListAsync();
+
+            if (anahtarsizKullanicilar.Any())
+            {
+                foreach (var u in anahtarsizKullanicilar)
+                {
+                    u.McpApiKey = Guid.NewGuid().ToString("N");
+                }
+                await context.SaveChangesAsync();
+            }
         }
 
         private static async Task OrnekTestVerileriniEkleAsync(AppDbContext context, UserManager<ApplicationUser> userManager)

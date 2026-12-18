@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using VeterinerKlinigi.Models;
 
@@ -32,35 +33,49 @@ namespace VeterinerKlinigi.Auth
             }
 
             if (!AuthenticationHeaderValue.TryParse(headerDegeri, out var authHeader) ||
-                !SchemeName.Equals(authHeader.Scheme, StringComparison.OrdinalIgnoreCase) ||
                 string.IsNullOrEmpty(authHeader.Parameter))
             {
                 return AuthenticateResult.NoResult();
             }
 
-            string cozulmus;
-            try
-            {
-                cozulmus = Encoding.UTF8.GetString(Convert.FromBase64String(authHeader.Parameter));
-            }
-            catch
-            {
-                return AuthenticateResult.Fail("Geçersiz Authorization başlığı.");
-            }
+            ApplicationUser? kullanici = null;
 
-            var parcalar = cozulmus.Split(':', 2);
-            if (parcalar.Length != 2)
+            if ("Bearer".Equals(authHeader.Scheme, StringComparison.OrdinalIgnoreCase))
             {
-                return AuthenticateResult.Fail("E-posta ve şifre formatı hatalı.");
+                var token = authHeader.Parameter.Trim();
+                kullanici = await _userManager.Users.FirstOrDefaultAsync(u => u.McpApiKey == token);
+                if (kullanici == null)
+                {
+                    return AuthenticateResult.Fail("Geçersiz MCP anahtarı.");
+                }
             }
-
-            var email = parcalar[0];
-            var sifre = parcalar[1];
-
-            var kullanici = await _userManager.FindByEmailAsync(email);
-            if (kullanici == null || !await _userManager.CheckPasswordAsync(kullanici, sifre))
+            else if (SchemeName.Equals(authHeader.Scheme, StringComparison.OrdinalIgnoreCase))
             {
-                return AuthenticateResult.Fail("E-posta veya şifre hatalı.");
+                string cozulmus;
+                try
+                {
+                    cozulmus = Encoding.UTF8.GetString(Convert.FromBase64String(authHeader.Parameter));
+                }
+                catch
+                {
+                    return AuthenticateResult.Fail("Geçersiz Authorization başlığı.");
+                }
+
+                var parcalar = cozulmus.Split(':', 2);
+                if (parcalar.Length != 2)
+                {
+                    return AuthenticateResult.Fail("E-posta ve şifre formatı hatalı.");
+                }
+
+                kullanici = await _userManager.FindByEmailAsync(parcalar[0]);
+                if (kullanici == null || !await _userManager.CheckPasswordAsync(kullanici, parcalar[1]))
+                {
+                    return AuthenticateResult.Fail("E-posta veya şifre hatalı.");
+                }
+            }
+            else
+            {
+                return AuthenticateResult.NoResult();
             }
 
             var roller = await _userManager.GetRolesAsync(kullanici);
@@ -85,7 +100,7 @@ namespace VeterinerKlinigi.Auth
 
         protected override Task HandleChallengeAsync(AuthenticationProperties properties)
         {
-            Response.Headers.WWWAuthenticate = "Basic realm=\"VeterinerKlinigi MCP\"";
+            Response.Headers.WWWAuthenticate = "Bearer realm=\"VeterinerKlinigi MCP\"";
             Response.StatusCode = StatusCodes.Status401Unauthorized;
             return Task.CompletedTask;
         }

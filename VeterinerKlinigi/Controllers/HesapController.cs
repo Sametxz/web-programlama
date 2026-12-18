@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VeterinerKlinigi.Models;
@@ -36,7 +37,8 @@ namespace VeterinerKlinigi.Controllers
                 UserName = model.Email,
                 Email = model.Email,
                 AdSoyad = model.AdSoyad,
-                PhoneNumber = model.Telefon
+                PhoneNumber = model.Telefon,
+                McpApiKey = Guid.NewGuid().ToString("N")
             };
 
             var sonuc = await _userManager.CreateAsync(kullanici, model.Sifre);
@@ -106,6 +108,45 @@ namespace VeterinerKlinigi.Controllers
         public IActionResult Yetkisiz()
         {
             return View();
+        }
+
+        [HttpGet]
+        [Authorize]
+        public async Task<IActionResult> McpBilgilerim()
+        {
+            var kullanici = await _userManager.GetUserAsync(User);
+            if (kullanici == null)
+            {
+                return Challenge();
+            }
+
+            if (string.IsNullOrEmpty(kullanici.McpApiKey))
+            {
+                kullanici.McpApiKey = Guid.NewGuid().ToString("N");
+                await _userManager.UpdateAsync(kullanici);
+            }
+
+            ViewBag.McpUrl = $"{Request.Scheme}://{Request.Host}/mcp";
+            ViewBag.McpApiKey = kullanici.McpApiKey;
+            return View();
+        }
+
+        [HttpPost]
+        [Authorize]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> McpAnahtariYenile()
+        {
+            var kullanici = await _userManager.GetUserAsync(User);
+            if (kullanici == null)
+            {
+                return Challenge();
+            }
+
+            kullanici.McpApiKey = Guid.NewGuid().ToString("N");
+            await _userManager.UpdateAsync(kullanici);
+
+            TempData["Basari"] = "Yeni MCP anahtarınız oluşturuldu.";
+            return RedirectToAction(nameof(McpBilgilerim));
         }
     }
 }

@@ -1,0 +1,64 @@
+@{
+    ViewData["Title"] = "MCP Bağlantı Bilgilerim";
+    string mcpUrl = ViewBag.McpUrl ?? "http://localhost:5062/mcp";
+    string apiKey = ViewBag.McpApiKey ?? "";
+    string bearerHeader = $"Bearer {apiKey}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="fw-bold text-success mb-2">MCP Bağlantı Bilgilerim</h3>
+                <p class="text-muted small mb-4">
+                    Bu anahtar ile Claude Desktop, VS Code veya MCP Inspector üzerinden kendi hesabınıza bağlı evcil hayvanlarınızın aşı takvimini sorgulayabilir ve randevu oluşturabilirsiniz.
+                </p>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">MCP Sunucu Adresi (Streamable HTTP)</label>
+                    <div class="input-group">
+                        <input type="text" id="mcpUrlInput" class="form-control" value="@mcpUrl" readonly />
+                        <button type="button" class="btn btn-outline-success" onclick="kopyala('mcpUrlInput', this)">Kopyala</button>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Kişisel MCP Anahtarınız (Token)</label>
+                    <div class="input-group">
+                        <input type="text" id="apiKeyInput" class="form-control font-monospace" value="@apiKey" readonly />
+                        <button type="button" class="btn btn-outline-success" onclick="kopyala('apiKeyInput', this)">Kopyala</button>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Authorization Başlığı (Custom Header için)</label>
+                    <div class="input-group">
+                        <input type="text" id="headerInput" class="form-control font-monospace" value="@bearerHeader" readonly />
+                        <button type="button" class="btn btn-success" onclick="kopyala('headerInput', this)">Başlığı Kopyala</button>
+                    </div>
+                    <div class="form-text">
+                        MCP Inspector → Authentication → Custom Headers kısmına <strong>Header Name:</strong> <code>Authorization</code>, <strong>Value:</strong> yukarıdaki metni yapıştırın.
+                    </div>
+                </div>
+
+                <form asp-action="McpAnahtariYenile" method="post"
+                      onsubmit="return confirm('Yeni anahtar üretildiğinde eski anahtar geçersiz olur. Devam etmek istiyor musunuz?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Yeni Anahtar Üret</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function kopyala(inputId, btn) {
+            const deger = document.getElementById(inputId).value;
+            navigator.clipboard.writeText(deger);
+            const eski = btn.innerText;
+            btn.innerText = 'Kopyalandı!';
+            setTimeout(() => { btn.innerText = eski; }, 1500);
+        }
+    </script>
+}
