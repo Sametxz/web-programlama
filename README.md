@@ -1,7 +1,9 @@
 # Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-- **Öğrenci Numarası / Adı Soyadı:** B231200023 - Abdulsamet Özkan
+- **Adı Soyadı:** Abdulsamet Özkan
+- **Öğrenci Numarası** B231200023 
 - **GitHub Bağlantısı:** https://github.com/Sametxz/web-programlama
+- **Ders Grubu:** A Grubu
 
 ---
 
@@ -220,7 +222,29 @@ Uygulama `/mcp` adresinden **Streamable HTTP** üzerinden çalışan bir MCP sun
 
 ---
 
-## 7. Kurulum ve Çalıştırma
+<img width="1864" height="873" alt="image" src="https://github.com/user-attachments/assets/7b6fac3f-3655-42bf-8904-7397c873dd82" />
+
+## 7. Uygulama Ekran Görüntüleri
+
+### Müşteri Paneli
+<img width="1105" height="957" alt="image" src="https://github.com/user-attachments/assets/2c572269-b108-445f-9e0b-99ff7c498b63" />
+<img width="1091" height="960" alt="image" src="https://github.com/user-attachments/assets/2e63c4e1-5d98-4890-a23a-c67ced3ccec2" />
+<img width="1088" height="964" alt="image" src="https://github.com/user-attachments/assets/3dcfce88-c97b-4010-8e6d-512e30450a86" />
+<img width="1079" height="960" alt="image" src="https://github.com/user-attachments/assets/5991dc42-0352-43a2-ba4f-6a42408f4b11" />
+
+### Veteriner Paneli
+<img width="1093" height="959" alt="image" src="https://github.com/user-attachments/assets/5fd71087-4bc0-470e-8c1a-af3c39ac201d" />
+<img width="1086" height="962" alt="image" src="https://github.com/user-attachments/assets/4e04cc02-f966-4a28-8f78-6815944fd78f" />
+<img width="1071" height="958" alt="image" src="https://github.com/user-attachments/assets/821a0739-eaf5-41ab-bb41-2c7583ec0aee" />
+
+### Admin Paneli
+<img width="1084" height="957" alt="image" src="https://github.com/user-attachments/assets/8eec6038-7a38-42dd-9f9b-387551100e0a" />
+<img width="1076" height="958" alt="image" src="https://github.com/user-attachments/assets/8eda9906-0316-458f-8ce2-cb4e46e0bbf6" />
+<img width="1073" height="960" alt="image" src="https://github.com/user-attachments/assets/fd98349e-fc0f-4fde-9018-22ae5e4a7323" />
+<img width="1089" height="959" alt="image" src="https://github.com/user-attachments/assets/3437e6d5-f34a-415c-a2bb-7a616dc534bb" />
+
+
+## 8. Kurulum ve Çalıştırma
 
 ```bash
 git clone https://github.com/Sametxz/web-programlama.git
