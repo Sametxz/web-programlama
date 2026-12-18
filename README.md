@@ -137,6 +137,8 @@ Uygulama ilk kez çalıştırıldığında roller, örnek klinik, hizmetler, vet
 | **Veteriner** | `ayse.yilmaz@patidostlari.com` | `vet123` |
 | **Veteriner** | `mehmet.kaya@patidostlari.com` | `vet123` |
 | **Üye** | `ornek.uye@sakarya.edu.tr` | `uye123` |
+| **Üye** | `ali.kaya@sakarya.edu.tr` | `uye123` |
+| **Üye** | `elif.can@sakarya.edu.tr` | `uye123` |
 
 ---
 

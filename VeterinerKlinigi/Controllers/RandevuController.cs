@@ -118,6 +118,119 @@ namespace VeterinerKlinigi.Controllers
             return Json(liste);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> VeterinerProgrami(int veterinerId, int? hizmetId, DateTime? tarih)
+        {
+            var veteriner = await _context.Veterinerler
+                .Include(v => v.Musaitlikler)
+                .Include(v => v.VeterinerHizmetler)
+                    .ThenInclude(vh => vh.Hizmet)
+                .FirstOrDefaultAsync(v => v.Id == veterinerId);
+
+            if (veteriner == null)
+            {
+                return NotFound();
+            }
+
+            string GunAdi(DayOfWeek gun) => gun switch
+            {
+                DayOfWeek.Monday => "Pazartesi",
+                DayOfWeek.Tuesday => "Salı",
+                DayOfWeek.Wednesday => "Çarşamba",
+                DayOfWeek.Thursday => "Perşembe",
+                DayOfWeek.Friday => "Cuma",
+                DayOfWeek.Saturday => "Cumartesi",
+                DayOfWeek.Sunday => "Pazar",
+                _ => gun.ToString()
+            };
+
+            var haftalikProgram = veteriner.Musaitlikler
+                .OrderBy(m => m.Gun == DayOfWeek.Sunday ? 7 : (int)m.Gun)
+                .ThenBy(m => m.BaslangicSaati)
+                .Select(m => new
+                {
+                    gun = GunAdi(m.Gun),
+                    aralik = $"{m.BaslangicSaati:hh\\:mm} - {m.BitisSaati:hh\\:mm}"
+                })
+                .ToList();
+
+            var hizmetVeriyorMu = !hizmetId.HasValue ||
+                veteriner.VeterinerHizmetler.Any(vh => vh.HizmetId == hizmetId.Value);
+
+            var sureDakika = 30;
+            if (hizmetId.HasValue)
+            {
+                var hizmet = await _context.Hizmetler.FindAsync(hizmetId.Value);
+                if (hizmet != null)
+                {
+                    sureDakika = hizmet.SureDakika;
+                }
+            }
+
+            var saatDurumlari = new List<object>();
+            var oGunCalisiyorMu = false;
+
+            if (tarih.HasValue && hizmetVeriyorMu)
+            {
+                var secilenGun = tarih.Value.Date;
+                var ertesiGun = secilenGun.AddDays(1);
+
+                var gunMusaitlikleri = veteriner.Musaitlikler
+                    .Where(m => m.Gun == secilenGun.DayOfWeek)
+                    .OrderBy(m => m.BaslangicSaati)
+                    .ToList();
+
+                oGunCalisiyorMu = gunMusaitlikleri.Any();
+
+                if (oGunCalisiyorMu)
+                {
+                    var gunRandevulari = await _context.Randevular
+                        .Where(r => r.VeterinerId == veterinerId &&
+                                    r.TarihSaat >= secilenGun &&
+                                    r.TarihSaat < ertesiGun &&
+                                    r.Durum != RandevuDurumu.Reddedildi &&
+                                    r.Durum != RandevuDurumu.IptalEdildi)
+                        .ToListAsync();
+
+                    foreach (var aralik in gunMusaitlikleri)
+                    {
+                        var suAn = aralik.BaslangicSaati;
+                        var sure = TimeSpan.FromMinutes(sureDakika);
+
+                        while (suAn + sure <= aralik.BitisSaati)
+                        {
+                            var baslangic = secilenGun.Add(suAn);
+                            var bitis = baslangic.AddMinutes(sureDakika);
+                            var gecmisMi = baslangic <= DateTime.Now;
+                            var doluMu = gunRandevulari.Any(r =>
+                                baslangic < r.TarihSaat.AddMinutes(r.SureDakika) &&
+                                bitis > r.TarihSaat);
+
+                            saatDurumlari.Add(new
+                            {
+                                saat = suAn.ToString(@"hh\:mm"),
+                                dolu = doluMu,
+                                gecmis = gecmisMi
+                            });
+
+                            suAn = suAn.Add(TimeSpan.FromMinutes(30));
+                        }
+                    }
+                }
+            }
+
+            return Json(new
+            {
+                veterinerAdSoyad = veteriner.AdSoyad,
+                uzmanlikAlani = veteriner.UzmanlikAlani,
+                hizmetVeriyorMu,
+                oGunCalisiyorMu,
+                sureDakika,
+                haftalikProgram,
+                saatler = saatDurumlari
+            });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Iptal(int id)

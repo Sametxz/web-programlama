@@ -159,6 +159,158 @@ namespace VeterinerKlinigi.Data
 
                 await context.SaveChangesAsync();
             }
+
+            await OrnekTestVerileriniEkleAsync(context, userManager);
+        }
+
+        private static async Task OrnekTestVerileriniEkleAsync(AppDbContext context, UserManager<ApplicationUser> userManager)
+        {
+            var ali = await KullaniciOlusturAsync(userManager, "ali.kaya@sakarya.edu.tr", "uye123", "Ali Kaya", "Uye");
+            var elif = await KullaniciOlusturAsync(userManager, "elif.can@sakarya.edu.tr", "uye123", "Elif Can", "Uye");
+
+            if (!await context.EvcilHayvanlar.AnyAsync(e => e.SahipId == ali.Id))
+            {
+                var karabas = new EvcilHayvan
+                {
+                    Ad = "Karabaş",
+                    Tur = "Köpek",
+                    Irk = "Golden Retriever",
+                    DogumTarihi = new DateTime(2022, 3, 18),
+                    Kilo = 28.5,
+                    SahipId = ali.Id
+                };
+
+                var boncuk = new EvcilHayvan
+                {
+                    Ad = "Boncuk",
+                    Tur = "Kedi",
+                    Irk = "British Shorthair",
+                    DogumTarihi = new DateTime(2024, 1, 9),
+                    Kilo = 3.8,
+                    SahipId = ali.Id
+                };
+
+                var limon = new EvcilHayvan
+                {
+                    Ad = "Limon",
+                    Tur = "Kuş",
+                    Irk = "Muhabbet Kuşu",
+                    DogumTarihi = new DateTime(2024, 8, 22),
+                    Kilo = 0.2,
+                    SahipId = elif.Id
+                };
+
+                context.EvcilHayvanlar.AddRange(karabas, boncuk, limon);
+                await context.SaveChangesAsync();
+
+                context.AsiKayitlari.AddRange(
+                    new AsiKaydi
+                    {
+                        EvcilHayvanId = karabas.Id,
+                        AsiAdi = "Kuduz Aşısı",
+                        YapildigiTarih = DateTime.Today.AddMonths(-11),
+                        SonrakiDozTarihi = DateTime.Today.AddDays(18),
+                        Notlar = "Yaklaşan yıllık doz."
+                    },
+                    new AsiKaydi
+                    {
+                        EvcilHayvanId = karabas.Id,
+                        AsiAdi = "Karma Aşı",
+                        YapildigiTarih = DateTime.Today.AddMonths(-13),
+                        SonrakiDozTarihi = DateTime.Today.AddDays(-10),
+                        Notlar = "Tekrar dozu gecikmiş."
+                    },
+                    new AsiKaydi
+                    {
+                        EvcilHayvanId = boncuk.Id,
+                        AsiAdi = "İç-Dış Parazit",
+                        YapildigiTarih = DateTime.Today.AddMonths(-2),
+                        SonrakiDozTarihi = DateTime.Today.AddMonths(1),
+                        Notlar = "Sorunsuz uygulandı."
+                    }
+                );
+
+                await context.SaveChangesAsync();
+            }
+
+            if (!await context.Randevular.AnyAsync())
+            {
+                var vet1 = await context.Veterinerler.FirstOrDefaultAsync(v => v.Email == "ayse.yilmaz@patidostlari.com");
+                var vet2 = await context.Veterinerler.FirstOrDefaultAsync(v => v.Email == "mehmet.kaya@patidostlari.com");
+                var muayene = await context.Hizmetler.FirstOrDefaultAsync(h => h.Ad == "Genel Muayene");
+                var karmaAsi = await context.Hizmetler.FirstOrDefaultAsync(h => h.Ad == "Karma Aşı");
+                var disTemizligi = await context.Hizmetler.FirstOrDefaultAsync(h => h.Ad == "Diş Temizliği");
+                var pamuk = await context.EvcilHayvanlar.FirstOrDefaultAsync(e => e.Ad == "Pamuk");
+                var karabas = await context.EvcilHayvanlar.FirstOrDefaultAsync(e => e.Ad == "Karabaş");
+                var boncuk = await context.EvcilHayvanlar.FirstOrDefaultAsync(e => e.Ad == "Boncuk");
+
+                if (vet1 != null && vet2 != null && muayene != null && karmaAsi != null && disTemizligi != null &&
+                    pamuk != null && karabas != null && boncuk != null)
+                {
+                    var sonrakiIsGunu = DateTime.Today.AddDays(1);
+                    while (sonrakiIsGunu.DayOfWeek == DayOfWeek.Saturday || sonrakiIsGunu.DayOfWeek == DayOfWeek.Sunday)
+                    {
+                        sonrakiIsGunu = sonrakiIsGunu.AddDays(1);
+                    }
+
+                    context.Randevular.AddRange(
+                        new Randevu
+                        {
+                            EvcilHayvanId = pamuk.Id,
+                            VeterinerId = vet1.Id,
+                            HizmetId = muayene.Id,
+                            TarihSaat = DateTime.Today.AddDays(-12).AddHours(10),
+                            SureDakika = muayene.SureDakika,
+                            Ucret = muayene.Ucret,
+                            Durum = RandevuDurumu.Tamamlandi,
+                            MuayeneNotu = "Genel sağlık durumu iyi, kilo kontrolü normal. 6 ay sonra tekrar kontrol önerildi."
+                        },
+                        new Randevu
+                        {
+                            EvcilHayvanId = karabas.Id,
+                            VeterinerId = vet2.Id,
+                            HizmetId = disTemizligi.Id,
+                            TarihSaat = DateTime.Today.AddDays(-5).AddHours(14),
+                            SureDakika = disTemizligi.SureDakika,
+                            Ucret = disTemizligi.Ucret,
+                            Durum = RandevuDurumu.Tamamlandi,
+                            MuayeneNotu = "Diş taşı temizliği başarıyla tamamlandı. Haftada 2 kez fırçalama önerildi."
+                        },
+                        new Randevu
+                        {
+                            EvcilHayvanId = karabas.Id,
+                            VeterinerId = vet1.Id,
+                            HizmetId = karmaAsi.Id,
+                            TarihSaat = sonrakiIsGunu.AddHours(10),
+                            SureDakika = karmaAsi.SureDakika,
+                            Ucret = karmaAsi.Ucret,
+                            Durum = RandevuDurumu.Onaylandi
+                        },
+                        new Randevu
+                        {
+                            EvcilHayvanId = boncuk.Id,
+                            VeterinerId = vet1.Id,
+                            HizmetId = muayene.Id,
+                            TarihSaat = sonrakiIsGunu.AddHours(11),
+                            SureDakika = muayene.SureDakika,
+                            Ucret = muayene.Ucret,
+                            Durum = RandevuDurumu.Bekliyor
+                        },
+                        new Randevu
+                        {
+                            EvcilHayvanId = pamuk.Id,
+                            VeterinerId = vet2.Id,
+                            HizmetId = muayene.Id,
+                            TarihSaat = sonrakiIsGunu.AddHours(13),
+                            SureDakika = muayene.SureDakika,
+                            Ucret = muayene.Ucret,
+                            Durum = RandevuDurumu.Onaylandi
+                        }
+                    );
+
+                    await context.SaveChangesAsync();
+                }
+            }
         }
 
         private static async Task<ApplicationUser> KullaniciOlusturAsync(
